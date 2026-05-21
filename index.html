@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Projects</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0d1117;
+      color: #c9d1d9;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .wrap { max-width: 80%; margin: 0 auto; }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    #user-avatar {
+      border-radius: 10px;
+      border: 2px solid #30363d;
+      object-fit: cover;
+      flex-shrink: 0;
+      width: 120px;
+      height: 120px;
+    }
+
+    .header-right { display: flex; flex-direction: column; gap: .75rem; }
+
+    .header-top { display: flex; align-items: center; gap: .6rem; }
+
+    h1 {
+      font-size: 1.8rem;
+      color: #e6edf3;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      margin: 0;
+    }
+
+    .search-bar { display: flex; gap: .5rem; }
+
+    .search-bar input {
+      min-width: 320px; max-width: 420px; flex: 1;
+      padding: .55rem .85rem;
+      border-radius: 6px; border: 1px solid #30363d;
+      background: #161b22; color: #e6edf3;
+      font-size: 1rem; outline: none;
+      transition: border-color .2s;
+    }
+    .search-bar input:focus { border-color: #58a6ff; }
+
+    .search-bar button {
+      padding: .55rem 1.1rem;
+      border-radius: 6px; border: 1px solid #388bfd;
+      background: #1f6feb; color: #fff;
+      font-size: .95rem; cursor: pointer;
+      transition: background .2s;
+    }
+    .search-bar button:hover { background: #388bfd; }
+
+    /* ── Filter bar ── */
+    /* ── Status ── */
+    #status { font-size: .85rem; color: #8b949e; min-height: 1.4em; margin-bottom: .75rem; }
+
+    /* ── Table ── */
+    .repo-table { border: 1px solid #30363d; border-radius: 8px; overflow: visible; }
+
+    .t-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 160px 100px;
+      border-bottom: 1px solid #21262d;
+    }
+    .t-row:last-child { border-bottom: none; }
+
+    /* Header row */
+    .t-head { background: #161b22; border-radius: 8px 8px 0 0; }
+
+    .col-h {
+      padding: .55rem .75rem;
+      position: relative;
+      display: flex; align-items: center; gap: .3rem;
+      font-size: .72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .07em;
+      color: #8b949e;
+      user-select: none;
+    }
+    .col-h:first-child { border-radius: 8px 0 0 0; }
+    .col-h:last-child  { border-radius: 0 8px 0 0; }
+
+    /* Sortable label area */
+    .sort-trigger {
+      display: flex; align-items: center; gap: .3rem;
+      flex: 1; cursor: pointer; padding: .1rem 0;
+    }
+    .sort-trigger:hover { color: #e6edf3; }
+    .sort-trigger.is-sorted { color: #58a6ff; }
+
+    .sort-ind { font-size: .7rem; }
+    .sort-ind.inactive { opacity: .3; }
+
+    /* Filter caret (▼) */
+    .filter-caret {
+      position: relative; cursor: pointer;
+      font-size: .65rem; opacity: .55; padding: .1rem .15rem;
+      border-radius: 3px;
+    }
+    .filter-caret:hover { opacity: 1; color: #e6edf3; background: #30363d; }
+    .filter-caret.is-filtered { opacity: 1; color: #58a6ff; }
+
+    /* ── Excel-style dropdown ── */
+    .col-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 3px); left: 0;
+      min-width: 210px;
+      background: #1c2128;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.65);
+      z-index: 300;
+      padding: .3rem 0;
+      cursor: default;
+      font-size: .85rem; font-weight: 400;
+      text-transform: none; letter-spacing: 0; color: #c9d1d9;
+    }
+    .col-dropdown.open { display: block; }
+
+    .dd-section { padding: .15rem .75rem .05rem; font-size: .68rem; color: #8b949e; text-transform: uppercase; letter-spacing: .07em; margin-top: .2rem; }
+
+    .dd-item {
+      display: flex; align-items: center; gap: .5rem;
+      padding: .32rem .75rem;
+      cursor: pointer; white-space: nowrap;
+    }
+    .dd-item:hover { background: #21262d; color: #e6edf3; }
+    .dd-item input { cursor: pointer; accent-color: #58a6ff; }
+
+    .dd-sep { border: none; border-top: 1px solid #30363d; margin: .3rem 0; }
+
+    .dd-search {
+      display: block; width: calc(100% - 1rem);
+      margin: .3rem .5rem;
+      padding: .25rem .5rem;
+      background: #0d1117; border: 1px solid #30363d; border-radius: 4px;
+      color: #c9d1d9; font-size: .8rem; outline: none;
+    }
+    .dd-search:focus { border-color: #58a6ff; }
+
+    .stars-row {
+      display: flex; align-items: center; gap: .5rem;
+      padding: .35rem .75rem; font-size: .85rem;
+    }
+    .stars-input {
+      width: 72px; padding: .22rem .4rem;
+      background: #0d1117; border: 1px solid #30363d; border-radius: 4px;
+      color: #c9d1d9; font-size: .82rem; outline: none;
+    }
+    .stars-input:focus { border-color: #58a6ff; }
+
+    /* ── Data rows ── */
+    .t-data:hover { background: #161b22; }
+
+    .cell { padding: .7rem .75rem; display: flex; align-items: flex-start; }
+
+    .cell-type { justify-content: center; align-items: center; font-size: 1.1rem; padding-top: .75rem; }
+
+    .cell-name { flex-direction: column; gap: .22rem; }
+    .repo-name a { color: #58a6ff; text-decoration: none; font-weight: 600; font-size: .95rem; }
+    .repo-name a:hover { text-decoration: underline; }
+    .repo-desc { font-size: .8rem; color: #8b949e; line-height: 1.4; }
+    .repo-urls { display: flex; flex-direction: column; gap: .08rem; margin-top: .1rem; }
+    .url-row { display: flex; gap: .35rem; font-size: .75rem; align-items: baseline; }
+    .url-label { color: #8b949e; flex-shrink: 0; }
+    .url-link { color: #58a6ff; text-decoration: none; word-break: break-all; }
+    .url-link:hover { text-decoration: underline; }
+
+    .cell-lang { align-items: center; gap: .35rem; font-size: .82rem; padding-top: .78rem; }
+    .cell-stars { justify-content: flex-end; align-items: center; font-size: .85rem; padding-top: .78rem; }
+
+    /* language dot */
+    .dot {
+      display: inline-block; width: 10px; height: 10px;
+      border-radius: 50%; background: #8b949e; flex-shrink: 0;
+    }
+    .lang-JavaScript { background: #f1e05a; }
+    .lang-TypeScript { background: #3178c6; }
+    .lang-Python     { background: #3572A5; }
+    .lang-HTML       { background: #e34c26; }
+    .lang-CSS        { background: #563d7c; }
+    .lang-Shell      { background: #89e051; }
+    .lang-Go         { background: #00ADD8; }
+    .lang-Rust       { background: #dea584; }
+    .lang-Java       { background: #b07219; }
+    .lang-C          { background: #555555; }
+
+    .empty-msg { padding: 1.5rem; text-align: center; color: #8b949e; font-size: .9rem; }
+    .error-msg {
+      color: #f85149; background: #1a0000;
+      border: 1px solid #f8514966; border-radius: 6px;
+      padding: .75rem 1rem; font-size: .9rem;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <img id="user-avatar" src="" alt="" hidden />
+    <div class="header-right">
+      <div class="header-top">
+        <h1>
+          <svg height="28" width="28" viewBox="0 0 16 16" fill="#e6edf3" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
+                     0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13
+                     -.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66
+                     .07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15
+                     -.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27
+                     .68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12
+                     .51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48
+                     0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+          GitHub Projects
+        </h1>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="id-input" placeholder="GitHub username or organization" autocomplete="off" />
+        <button id="ok-btn">OK</button>
+      </div>
+    </div>
+  </header>
+
+
+  <div id="status"></div>
+  <div id="table-wrap"></div>
+
+</div>
+
+<script>
+/* ── Icons ──────────────────────────────────────────────────── */
+const FORK_SVG    = `<svg width="16" height="16" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;opacity:.85"><path d="M70 50C70 39 79 30 90 30C101 30 110 39 110 50C110 57 106 64 100 67V140H118C129 140 138 131 138 120V108C132 104 128 98 128 90C128 79 137 70 148 70C159 70 168 79 168 90C168 98 164 104 158 108V120C158 142 140 160 118 160H100V173C106 176 110 183 110 190C110 201 101 210 90 210C79 210 70 201 70 190C70 183 74 176 80 173V67C74 64 70 57 70 50Z" fill="currentColor"/></svg>`;
+const FORK_SVG_LG = `<svg width="24" height="24" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;opacity:.85"><path d="M70 50C70 39 79 30 90 30C101 30 110 39 110 50C110 57 106 64 100 67V140H118C129 140 138 131 138 120V108C132 104 128 98 128 90C128 79 137 70 148 70C159 70 168 79 168 90C168 98 164 104 158 108V120C158 142 140 160 118 160H100V173C106 176 110 183 110 190C110 201 101 210 90 210C79 210 70 201 70 190C70 183 74 176 80 173V67C74 64 70 57 70 50Z" fill="currentColor"/></svg>`;
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ── URL state ──────────────────────────────────────────────── */
+function getState() {
+  const p = new URLSearchParams(location.search);
+  return {
+    user:      p.get('id')      || '',
+    sort:      p.get('sort')      || 'stars-desc',
+    type:      p.get('type')      || 'all',           // all | own | forks
+    homepage:  p.get('homepage')  === 'true',
+    languages:        p.get('languages')         ? p.get('languages').split(',').filter(Boolean)         : [],
+    languagesExclude: p.get('languages-exclude') ? p.get('languages-exclude').split(',').filter(Boolean) : [],
+    minStars:  parseInt(p.get('min-stars') || '0', 10) || 0,
+  };
+}
+
+function setState(updates) {
+  const url = new URL(location.href);
+  for (const [k, v] of Object.entries(updates)) {
+    const empty = !v || v === 'all' || (Array.isArray(v) && !v.length);
+    if (empty) url.searchParams.delete(k);
+    else if (Array.isArray(v)) url.searchParams.set(k, v.join(','));
+    else url.searchParams.set(k, String(v));
+  }
+  history.pushState({}, '', url);
+}
+
+/* ── DOM refs ───────────────────────────────────────────────── */
+const idInput       = document.getElementById('id-input');
+const okBtn         = document.getElementById('ok-btn');
+const statusEl      = document.getElementById('status');
+const tableWrap     = document.getElementById('table-wrap');
+const homepageBtn   = null; // filter moved to Project column dropdown
+
+/* ── Data ───────────────────────────────────────────────────── */
+let allRepos = [];
+
+/* ── Filter / sort logic ────────────────────────────────────── */
+function applyFilters(repos, state) {
+  return repos.filter(r => {
+    if (state.type === 'own'   &&  r.fork) return false;
+    if (state.type === 'forks' && !r.fork) return false;
+    if (state.homepage && !r.homepage)     return false;
+    if (state.minStars && r.stargazers_count < state.minStars) return false;
+    if (state.languages.length        && !state.languages.includes(r.language || ''))        return false;
+    if (state.languagesExclude.length &&  state.languagesExclude.includes(r.language || '')) return false;
+    return true;
+  });
+}
+
+/* ── Language URL helpers ───────────────────────────────────── */
+// Returns the effective selected language list (empty = all).
+function effectiveLangs(state, allLangs) {
+  if (state.languages.length)        return state.languages;
+  if (state.languagesExclude.length) return allLangs.filter(l => !state.languagesExclude.includes(l));
+  return [];
+}
+
+// Writes languages / languages-exclude (whichever is shorter) to the URL.
+function setLanguages(selected, allLangs) {
+  const url = new URL(location.href);
+  url.searchParams.delete('languages');
+  url.searchParams.delete('languages-exclude');
+  if (selected.length && selected.length < allLangs.length) {
+    const excluded = allLangs.filter(l => !selected.includes(l));
+    if (selected.length <= excluded.length) {
+      url.searchParams.set('languages', selected.join(','));
+    } else {
+      url.searchParams.set('languages-exclude', excluded.join(','));
+    }
+  }
+  history.pushState({}, '', url);
+}
+
+/* ── Sort helpers ───────────────────────────────────────────── */
+// col: 'type' | 'name' | 'lang' | 'stars'
+function sortIndicator(col, sort) {
+  if (sort === `${col}-asc`)  return { arrow: '↑', active: true };
+  if (sort === `${col}-desc`) return { arrow: '↓', active: true };
+  return { arrow: '↕', active: false };
+}
+
+function nextSort(col, currentSort) {
+  if (currentSort === `${col}-asc`)  return `${col}-desc`;
+  if (currentSort === `${col}-desc`) return `${col}-asc`;
+  return `${col}-asc`;
+}
+
+function applySort(repos, sort) {
+  return [...repos].sort((a, b) => {
+    if (sort === 'name-asc')   return a.name.localeCompare(b.name);
+    if (sort === 'name-desc')  return b.name.localeCompare(a.name);
+    if (sort === 'stars-asc')  return a.stargazers_count - b.stargazers_count;
+    if (sort === 'lang-asc')   return (a.language||'zzz').localeCompare(b.language||'zzz');
+    if (sort === 'lang-desc')  return (b.language||'').localeCompare(a.language||'');
+    if (sort === 'type-asc')   return a.fork - b.fork;   // own first
+    if (sort === 'type-desc')  return b.fork - a.fork;   // forks first
+    return b.stargazers_count - a.stargazers_count;      // stars-desc (default)
+  });
+}
+
+/* ── Table builder ──────────────────────────────────────────── */
+function colHeader(id, col, label, sort, filtered, ddHtml) {
+  const si = sortIndicator(col, sort);
+  const sortCls  = si.active ? ' is-sorted' : '';
+  const caretCls = filtered  ? ' is-filtered' : '';
+  return `
+    <div class="col-h" id="col-${id}">
+      ${ddHtml ? `<span class="filter-caret${caretCls}" id="caret-${id}">▼</span>
+      <div class="col-dropdown" id="dd-${id}">${ddHtml}</div>` : ''}
+      <span class="sort-trigger${sortCls}" data-col="${col}">
+        ${label}<span class="sort-ind${si.active ? '' : ' inactive'}">${si.arrow}</span>
+      </span>
+    </div>`;
+}
+
+function buildTable(filtered, state) {
+  const langs      = [...new Set(allRepos.map(r => r.language || '').filter(Boolean))].sort();
+  const selLangs   = effectiveLangs(state, langs);
+  const langFiltered = state.languages.length > 0 || state.languagesExclude.length > 0;
+  const selType    = state.type;
+  const sort       = state.sort;
+
+  /* language checkboxes */
+  const langItems = langs.map(lang => {
+    const checked = !selLangs.length || selLangs.includes(lang) ? 'checked' : '';
+    const cls = `lang-${lang.replace(/[^a-zA-Z]/g, '')}`;
+    return `<label class="dd-item">
+      <input type="checkbox" class="lang-cb" value="${esc(lang)}" ${checked}/>
+      <span class="dot ${cls}"></span>${esc(lang)}
+    </label>`;
+  }).join('');
+
+  /* data rows */
+  const rows = filtered.length
+    ? filtered.map(repo => {
+        const icon    = repo.fork ? FORK_SVG_LG : '👤';
+        const lang    = repo.language || '';
+        const langCls = lang ? `lang-${lang.replace(/[^a-zA-Z]/g,'')}` : '';
+        return `
+          <div class="t-row t-data">
+            <div class="cell cell-type" title="${repo.fork ? 'Fork' : 'Own project'}">${icon}</div>
+            <div class="cell cell-name">
+              <div class="repo-name"><a href="${repo.html_url}" target="_blank" rel="noopener">${esc(repo.name)}</a></div>
+              ${repo.description ? `<div class="repo-desc">${esc(repo.description)}</div>` : ''}
+              <div class="repo-urls">
+                <div class="url-row"><span class="url-label">Source:</span><a class="url-link" href="${repo.html_url}" target="_blank" rel="noopener">${repo.html_url}</a></div>
+                ${repo.homepage ? `<div class="url-row"><span class="url-label">URL:</span><a class="url-link" href="${esc(repo.homepage)}" target="_blank" rel="noopener">${esc(repo.homepage)}</a></div>` : ''}
+              </div>
+            </div>
+            <div class="cell cell-lang">${lang ? `<span class="dot ${langCls}"></span>${esc(lang)}` : '<span style="color:#8b949e">—</span>'}</div>
+            <div class="cell cell-stars">${repo.stargazers_count ? `⭐ ${repo.stargazers_count}` : '—'}</div>
+          </div>`;
+      }).join('')
+    : '<div class="empty-msg">No repositories match the current filters.</div>';
+
+  tableWrap.innerHTML = `
+    <div class="repo-table">
+      <div class="t-row t-head">
+        ${colHeader('type', 'type', 'Type', sort, selType !== 'all', `
+          <div class="dd-section">Show</div>
+          <label class="dd-item"><input type="radio" name="type-r" value="all"   ${selType==='all'   ?'checked':''}/> All</label>
+          <label class="dd-item"><input type="radio" name="type-r" value="own"   ${selType==='own'   ?'checked':''}/> 👤 Own Projects</label>
+          <label class="dd-item"><input type="radio" name="type-r" value="forks" ${selType==='forks' ?'checked':''}/> ${FORK_SVG} Forks</label>
+        `)}
+        ${colHeader('name', 'name', 'Project', sort, state.homepage, `
+          <div class="dd-section">Filter</div>
+          <label class="dd-item">
+            <input type="checkbox" id="homepage-cb" ${state.homepage ? 'checked' : ''}/>
+            🔗 Only with Homepage
+          </label>
+        `)}
+        ${colHeader('lang', 'lang', 'Language', sort, selLangs.length > 0, `
+          <input class="dd-search" type="text" id="lang-search" placeholder="Search…" />
+          <label class="dd-item"><input type="checkbox" id="lang-all" ${!selLangs.length?'checked':''}/>(Select All)</label>
+          <hr class="dd-sep"/>
+          <div id="lang-list">${langItems}</div>
+        `)}
+        ${colHeader('stars', 'stars', 'Stars', sort, state.minStars > 0, `
+          <div class="dd-section">Minimum stars</div>
+          <div class="stars-row">
+            <span>≥</span>
+            <input class="stars-input" type="number" min="0" id="stars-min" value="${state.minStars || ''}" placeholder="0"/>
+          </div>
+          <hr class="dd-sep"/>
+          <div class="dd-section">Presets</div>
+          ${[1,5,10,50,100].map(n => `<div class="dd-item preset-stars" data-n="${n}">≥ ${n} star${n>1?'s':''}</div>`).join('')}
+          <div class="dd-item preset-stars" data-n="0" style="color:#8b949e">Clear filter</div>
+        `)}
+      </div>
+      <div id="repo-rows">${rows}</div>
+    </div>`;
+
+  bindDropdowns(state, langs);
+}
+
+/* ── Dropdown & sort binding ────────────────────────────────── */
+function bindDropdowns(state, langs) {
+  function closeAll() {
+    tableWrap.querySelectorAll('.col-dropdown.open').forEach(d => d.classList.remove('open'));
+  }
+
+  /* filter carets open their dropdown; clicks inside don't bubble */
+  tableWrap.querySelectorAll('.filter-caret').forEach(caret => {
+    const dd = document.getElementById('dd-' + caret.id.replace('caret-', ''));
+    caret.addEventListener('click', e => {
+      const wasOpen = dd.classList.contains('open');
+      closeAll();
+      if (!wasOpen) dd.classList.add('open');
+      e.stopPropagation();
+    });
+    dd.addEventListener('click', e => e.stopPropagation());
+  });
+
+  /* sort triggers */
+  tableWrap.querySelectorAll('.sort-trigger').forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      setState({ sort: nextSort(trigger.dataset.col, getState().sort) });
+      render();
+    });
+  });
+
+  /* Type radios */
+  tableWrap.querySelectorAll('input[name="type-r"]').forEach(r => {
+    r.addEventListener('change', () => { setState({ type: r.value }); closeAll(); render(); });
+  });
+
+  /* Homepage checkbox */
+  const homepageCb = document.getElementById('homepage-cb');
+  if (homepageCb) {
+    homepageCb.addEventListener('change', () => {
+      setState({ homepage: homepageCb.checked ? 'true' : '' }); render();
+    });
+  }
+
+  /* Language: select/deselect all */
+  const langAllCb = document.getElementById('lang-all');
+  const langCbs   = () => [...tableWrap.querySelectorAll('.lang-cb')];
+  if (langAllCb) {
+    langAllCb.addEventListener('change', () => {
+      const checked = langAllCb.checked;
+      langCbs().forEach(cb => cb.checked = checked);
+      setLanguages(checked ? langs : [], langs);
+      render();
+      const dd = document.getElementById('dd-lang');
+      if (dd) dd.classList.add('open');
+    });
+  }
+
+  /* Language: individual checkboxes */
+  langCbs().forEach(cb => {
+    cb.addEventListener('change', () => {
+      const selected = langCbs().filter(c => c.checked).map(c => c.value);
+      if (langAllCb) langAllCb.checked = selected.length === langs.length;
+      setLanguages(selected, langs);
+      render();
+      const dd = document.getElementById('dd-lang');
+      if (dd) dd.classList.add('open');
+    });
+  });
+
+  /* Language: search */
+  const langSearch = document.getElementById('lang-search');
+  const langList   = document.getElementById('lang-list');
+  if (langSearch) {
+    langSearch.addEventListener('input', () => {
+      const q = langSearch.value.toLowerCase();
+      langList.querySelectorAll('label').forEach(l => {
+        l.style.display = l.querySelector('input').value.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+    langSearch.addEventListener('click', e => e.stopPropagation());
+  }
+
+  /* Stars: number input */
+  const starsInput = document.getElementById('stars-min');
+  let starsTimer;
+  if (starsInput) {
+    starsInput.addEventListener('input', () => {
+      clearTimeout(starsTimer);
+      starsTimer = setTimeout(() => { setState({ 'min-stars': parseInt(starsInput.value,10) || 0 }); render(); }, 350);
+    });
+    starsInput.addEventListener('click', e => e.stopPropagation());
+  }
+
+  /* Stars: presets */
+  tableWrap.querySelectorAll('.preset-stars').forEach(el => {
+    el.addEventListener('click', () => { setState({ 'min-stars': parseInt(el.dataset.n,10) || 0 }); closeAll(); render(); });
+  });
+}
+
+/* ── Render ─────────────────────────────────────────────────── */
+function render() {
+  if (!allRepos.length) return;
+  const state    = getState();
+  const filtered = applyFilters(allRepos, state);
+  const sorted   = applySort(filtered, state.sort);
+  buildTable(sorted, state);
+}
+
+/* ── Fetch ──────────────────────────────────────────────────── */
+async function loadRepos(username) {
+  if (!username) return;
+  statusEl.textContent = `Loading repos for ${username}…`;
+  tableWrap.innerHTML = '';
+  allRepos = [];
+
+  const avatar = document.getElementById('user-avatar');
+  avatar.src    = `https://github.com/${encodeURIComponent(username)}.png`;
+  avatar.alt    = username;
+  avatar.hidden = false;
+  let page = 1;
+  try {
+    while (true) {
+      const res = await fetch(
+        `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&page=${page}&sort=updated`
+      );
+      if (res.status === 404) throw new Error(`User "${username}" not found.`);
+      if (!res.ok) throw new Error(`GitHub API error: ${res.status} ${res.statusText}`);
+      const repos = await res.json();
+      if (!repos.length) break;
+      allRepos = allRepos.concat(repos);
+      if (repos.length < 100) break;
+      page++;
+    }
+    statusEl.innerHTML = `${allRepos.length} public repo${allRepos.length !== 1 ? 's' : ''} for <a href="https://github.com/${encodeURIComponent(username)}" target="_blank" rel="noopener" style="color:#58a6ff;text-decoration:none">${esc(username)}</a>`;
+    render();
+  } catch (err) {
+    statusEl.textContent = '';
+    tableWrap.innerHTML = `<div class="error-msg">❌ ${esc(err.message)}</div>`;
+  }
+}
+
+/* ── Global click → close dropdowns ────────────────────────── */
+document.addEventListener('click', () => {
+  document.querySelectorAll('.col-dropdown.open').forEach(d => d.classList.remove('open'));
+});
+
+/* ── User action ────────────────────────────────────────────── */
+function go() {
+  const user = idInput.value.trim();
+  if (!user) return;
+  setState({ id: user });
+  document.title = `${user} — GitHub Projects`;
+  loadRepos(user);
+}
+okBtn.addEventListener('click', go);
+idInput.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+
+/* ── Init ───────────────────────────────────────────────────── */
+const initState = getState();
+if (initState.user) {
+  idInput.value = initState.user;
+  document.title = `${initState.user} — GitHub Projects`;
+  loadRepos(initState.user);
+}
+</script>
+</body>
+</html>
