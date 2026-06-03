@@ -15,7 +15,7 @@
       padding: 2rem 1rem;
     }
 
-    .wrap { max-width: 80%; margin: 0 auto; }
+    .wrap { max-width: 95%; margin: 0 auto; }
 
     /* ── Header ── */
     header {
@@ -50,7 +50,7 @@
     .search-bar { display: flex; gap: .5rem; }
 
     .search-bar input {
-      min-width: 320px; max-width: 420px; flex: 1;
+      min-width: 200px; max-width: 260px; flex: 1;
       padding: .55rem .85rem;
       border-radius: 6px; border: 1px solid #30363d;
       background: #161b22; color: #e6edf3;
@@ -68,53 +68,49 @@
     }
     .search-bar button:hover { background: #388bfd; }
 
-    /* ── Filter bar ── */
     /* ── Status ── */
     #status { font-size: .85rem; color: #8b949e; min-height: 1.4em; margin-bottom: .75rem; }
 
-    /* ── Table ── */
-    .repo-table { border: 1px solid #30363d; border-radius: 8px; overflow: visible; }
-
-    .t-row {
-      display: grid;
-      grid-template-columns: 52px 1fr 160px 100px;
-      border-bottom: 1px solid #21262d;
+    /* ── Sort/filter bar ── */
+    .sort-bar {
+      display: flex; flex-wrap: wrap; gap: .5rem;
+      margin-bottom: .85rem;
     }
-    .t-row:last-child { border-bottom: none; }
-
-    /* Header row */
-    .t-head { background: #161b22; border-radius: 8px 8px 0 0; }
 
     .col-h {
-      padding: .55rem .75rem;
       position: relative;
-      display: flex; align-items: center; gap: .3rem;
-      font-size: .72rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: .07em;
+      display: inline-flex; align-items: stretch;
+      background: #161b22; border: 1px solid #30363d; border-radius: 4px;
+      font-size: .65rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .05em;
       color: #8b949e;
       user-select: none;
+      overflow: visible;
     }
-    .col-h:first-child { border-radius: 8px 0 0 0; }
-    .col-h:last-child  { border-radius: 0 8px 0 0; }
 
     /* Sortable label area */
     .sort-trigger {
-      display: flex; align-items: center; gap: .3rem;
-      flex: 1; cursor: pointer; padding: .1rem 0;
+      display: flex; align-items: center; gap: .25rem;
+      cursor: pointer;
+      padding: .25rem .5rem;
+      transition: background .15s, color .15s;
     }
-    .sort-trigger:hover { color: #e6edf3; }
+    .sort-trigger:hover { color: #e6edf3; background: #1f242c; }
     .sort-trigger.is-sorted { color: #58a6ff; }
 
-    .sort-ind { font-size: .7rem; }
-    .sort-ind.inactive { opacity: .3; }
+    .sort-ind { font-size: .62rem; }
+    .sort-ind.inactive { opacity: .35; }
 
     /* Filter caret (▼) */
     .filter-caret {
-      position: relative; cursor: pointer;
-      font-size: .65rem; opacity: .55; padding: .1rem .15rem;
-      border-radius: 3px;
+      cursor: pointer;
+      display: flex; align-items: center;
+      padding: 0 .35rem;
+      font-size: .55rem; opacity: .55;
+      border-left: 1px solid #30363d;
+      transition: background .15s, opacity .15s, color .15s;
     }
-    .filter-caret:hover { opacity: 1; color: #e6edf3; background: #30363d; }
+    .filter-caret:hover { opacity: 1; color: #e6edf3; background: #21262d; }
     .filter-caret.is-filtered { opacity: 1; color: #58a6ff; }
 
     /* ── Excel-style dropdown ── */
@@ -167,25 +163,41 @@
     }
     .stars-input:focus { border-color: #58a6ff; }
 
-    /* ── Data rows ── */
-    .t-data:hover { background: #161b22; }
+    /* ── Repo list ── */
+    .repo-list { display: flex; flex-direction: column; gap: .55rem; }
 
-    .cell { padding: .7rem .75rem; display: flex; align-items: flex-start; }
+    .repo-item {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: .85rem;
+      padding: .8rem 1rem;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      transition: border-color .15s, background .15s;
+    }
+    .repo-item:hover { background: #161b22; border-color: #444c56; }
 
-    .cell-type { justify-content: center; align-items: center; font-size: 1.1rem; padding-top: .75rem; }
+    .repo-type { display: flex; align-items: flex-start; justify-content: center; font-size: 1.25rem; padding-top: .1rem; color: #c9d1d9; }
 
-    .cell-name { flex-direction: column; gap: .22rem; }
-    .repo-name a { color: #58a6ff; text-decoration: none; font-weight: 600; font-size: .95rem; }
+    .repo-main { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+    .repo-name a { color: #58a6ff; text-decoration: none; font-weight: 600; font-size: 1rem; }
     .repo-name a:hover { text-decoration: underline; }
-    .repo-desc { font-size: .8rem; color: #8b949e; line-height: 1.4; }
-    .repo-urls { display: flex; flex-direction: column; gap: .08rem; margin-top: .1rem; }
-    .url-row { display: flex; gap: .35rem; font-size: .75rem; align-items: baseline; }
+    .repo-desc { font-size: .85rem; color: #8b949e; line-height: 1.4; }
+    .repo-urls { display: flex; flex-direction: column; gap: .1rem; margin-top: .15rem; }
+    .url-row { display: flex; gap: .4rem; font-size: .78rem; align-items: baseline; }
     .url-label { color: #8b949e; flex-shrink: 0; }
     .url-link { color: #58a6ff; text-decoration: none; word-break: break-all; }
     .url-link:hover { text-decoration: underline; }
 
-    .cell-lang { align-items: center; gap: .35rem; font-size: .82rem; padding-top: .78rem; }
-    .cell-stars { justify-content: flex-end; align-items: center; font-size: .85rem; padding-top: .78rem; }
+    .repo-meta {
+      display: flex; flex-direction: column; align-items: flex-end;
+      gap: .4rem; flex-shrink: 0;
+      font-size: .82rem; color: #c9d1d9;
+      padding-top: .15rem;
+    }
+    .repo-lang { display: flex; align-items: center; gap: .35rem; }
+    .repo-stars { white-space: nowrap; }
 
     /* language dot */
     .dot {
@@ -359,11 +371,11 @@ function colHeader(id, col, label, sort, filtered, ddHtml) {
   const caretCls = filtered  ? ' is-filtered' : '';
   return `
     <div class="col-h" id="col-${id}">
-      ${ddHtml ? `<span class="filter-caret${caretCls}" id="caret-${id}">▼</span>
-      <div class="col-dropdown" id="dd-${id}">${ddHtml}</div>` : ''}
       <span class="sort-trigger${sortCls}" data-col="${col}">
         ${label}<span class="sort-ind${si.active ? '' : ' inactive'}">${si.arrow}</span>
       </span>
+      ${ddHtml ? `<span class="filter-caret${caretCls}" id="caret-${id}">▼</span>
+      <div class="col-dropdown" id="dd-${id}">${ddHtml}</div>` : ''}
     </div>`;
 }
 
@@ -384,65 +396,64 @@ function buildTable(filtered, state) {
     </label>`;
   }).join('');
 
-  /* data rows */
-  const rows = filtered.length
+  /* list items */
+  const items = filtered.length
     ? filtered.map(repo => {
         const icon    = repo.fork ? FORK_SVG_LG : '👤';
         const lang    = repo.language || '';
         const langCls = lang ? `lang-${lang.replace(/[^a-zA-Z]/g,'')}` : '';
         return `
-          <div class="t-row t-data">
-            <div class="cell cell-type" title="${repo.fork ? 'Fork' : 'Own project'}">${icon}</div>
-            <div class="cell cell-name">
+          <div class="repo-item">
+            <div class="repo-type" title="${repo.fork ? 'Fork' : 'Own project'}">${icon}</div>
+            <div class="repo-main">
               <div class="repo-name"><a href="${repo.html_url}" target="_blank" rel="noopener">${esc(repo.name)}</a></div>
               ${repo.description ? `<div class="repo-desc">${esc(repo.description)}</div>` : ''}
               <div class="repo-urls">
-                <div class="url-row"><span class="url-label">Source:</span><a class="url-link" href="${repo.html_url}" target="_blank" rel="noopener">${repo.html_url}</a></div>
                 ${repo.homepage ? `<div class="url-row"><span class="url-label">URL:</span><a class="url-link" href="${esc(repo.homepage)}" target="_blank" rel="noopener">${esc(repo.homepage)}</a></div>` : ''}
+                <div class="url-row"><span class="url-label">Language:</span><span class="repo-lang">${lang ? `<span class="dot ${langCls}"></span>${esc(lang)}` : '<span style="color:#8b949e">—</span>'}</span></div>
               </div>
             </div>
-            <div class="cell cell-lang">${lang ? `<span class="dot ${langCls}"></span>${esc(lang)}` : '<span style="color:#8b949e">—</span>'}</div>
-            <div class="cell cell-stars">${repo.stargazers_count ? `⭐ ${repo.stargazers_count}` : '—'}</div>
+            <div class="repo-meta">
+              <div class="repo-stars">${repo.stargazers_count ? `⭐ ${repo.stargazers_count}` : '—'}</div>
+            </div>
           </div>`;
       }).join('')
     : '<div class="empty-msg">No repositories match the current filters.</div>';
 
   tableWrap.innerHTML = `
-    <div class="repo-table">
-      <div class="t-row t-head">
-        ${colHeader('type', 'type', 'Type', sort, selType !== 'all', `
-          <div class="dd-section">Show</div>
-          <label class="dd-item"><input type="radio" name="type-r" value="all"   ${selType==='all'   ?'checked':''}/> All</label>
-          <label class="dd-item"><input type="radio" name="type-r" value="own"   ${selType==='own'   ?'checked':''}/> 👤 Own Projects</label>
-          <label class="dd-item"><input type="radio" name="type-r" value="forks" ${selType==='forks' ?'checked':''}/> ${FORK_SVG} Forks</label>
-        `)}
-        ${colHeader('name', 'name', 'Project', sort, state.homepage, `
-          <div class="dd-section">Filter</div>
-          <label class="dd-item">
-            <input type="checkbox" id="homepage-cb" ${state.homepage ? 'checked' : ''}/>
-            🔗 Only with Homepage
-          </label>
-        `)}
-        ${colHeader('lang', 'lang', 'Language', sort, selLangs.length > 0, `
-          <input class="dd-search" type="text" id="lang-search" placeholder="Search…" />
-          <label class="dd-item"><input type="checkbox" id="lang-all" ${!selLangs.length?'checked':''}/>(Select All)</label>
-          <hr class="dd-sep"/>
-          <div id="lang-list">${langItems}</div>
-        `)}
-        ${colHeader('stars', 'stars', 'Stars', sort, state.minStars > 0, `
-          <div class="dd-section">Minimum stars</div>
-          <div class="stars-row">
-            <span>≥</span>
-            <input class="stars-input" type="number" min="0" id="stars-min" value="${state.minStars || ''}" placeholder="0"/>
-          </div>
-          <hr class="dd-sep"/>
-          <div class="dd-section">Presets</div>
-          ${[1,5,10,50,100].map(n => `<div class="dd-item preset-stars" data-n="${n}">≥ ${n} star${n>1?'s':''}</div>`).join('')}
-          <div class="dd-item preset-stars" data-n="0" style="color:#8b949e">Clear filter</div>
-        `)}
-      </div>
-      <div id="repo-rows">${rows}</div>
-    </div>`;
+    <div class="sort-bar">
+      ${colHeader('type', 'type', 'Type', sort, selType !== 'all', `
+        <div class="dd-section">Show</div>
+        <label class="dd-item"><input type="radio" name="type-r" value="all"   ${selType==='all'   ?'checked':''}/> All</label>
+        <label class="dd-item"><input type="radio" name="type-r" value="own"   ${selType==='own'   ?'checked':''}/> 👤 Own Projects</label>
+        <label class="dd-item"><input type="radio" name="type-r" value="forks" ${selType==='forks' ?'checked':''}/> ${FORK_SVG} Forks</label>
+      `)}
+      ${colHeader('name', 'name', 'Project', sort, state.homepage, `
+        <div class="dd-section">Filter</div>
+        <label class="dd-item">
+          <input type="checkbox" id="homepage-cb" ${state.homepage ? 'checked' : ''}/>
+          🔗 Only with Homepage
+        </label>
+      `)}
+      ${colHeader('lang', 'lang', 'Language', sort, selLangs.length > 0, `
+        <input class="dd-search" type="text" id="lang-search" placeholder="Search…" />
+        <label class="dd-item"><input type="checkbox" id="lang-all" ${!selLangs.length?'checked':''}/>(Select All)</label>
+        <hr class="dd-sep"/>
+        <div id="lang-list">${langItems}</div>
+      `)}
+      ${colHeader('stars', 'stars', 'Stars', sort, state.minStars > 0, `
+        <div class="dd-section">Minimum stars</div>
+        <div class="stars-row">
+          <span>≥</span>
+          <input class="stars-input" type="number" min="0" id="stars-min" value="${state.minStars || ''}" placeholder="0"/>
+        </div>
+        <hr class="dd-sep"/>
+        <div class="dd-section">Presets</div>
+        ${[1,5,10,50,100].map(n => `<div class="dd-item preset-stars" data-n="${n}">≥ ${n} star${n>1?'s':''}</div>`).join('')}
+        <div class="dd-item preset-stars" data-n="0" style="color:#8b949e">Clear filter</div>
+      `)}
+    </div>
+    <div class="repo-list" id="repo-rows">${items}</div>`;
 
   bindDropdowns(state, langs);
 }
